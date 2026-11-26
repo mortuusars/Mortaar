@@ -1,9 +1,11 @@
 package io.github.mortuusars.mortaar.neoforge;
 
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.serialization.MapCodec;
 import io.github.mortuusars.mortaar.Mortaar;
 import io.github.mortuusars.mortaar.Registrar;
 import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.critereon.EntitySubPredicate;
 import net.minecraft.advancements.critereon.ItemSubPredicate;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
@@ -60,6 +62,7 @@ public class RegistrarNeoForge implements Registrar {
     public final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS;
     public final DeferredRegister<CriterionTrigger<?>> CRITERION_TRIGGERS;
     public final DeferredRegister<ItemSubPredicate.Type<?>> ITEM_SUB_PREDICATES;
+    public final DeferredRegister<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATE_TYPES;
     public final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPES;
     public final DeferredRegister<Feature<?>> WORLD_GEN_FEATURES;
     public final DeferredRegister.DataComponents DATA_COMPONENT_TYPES;
@@ -82,6 +85,7 @@ public class RegistrarNeoForge implements Registrar {
         RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, modId);
         CRITERION_TRIGGERS = DeferredRegister.create(Registries.TRIGGER_TYPE, modId);
         ITEM_SUB_PREDICATES = DeferredRegister.create(Registries.ITEM_SUB_PREDICATE_TYPE, modId);
+        ENTITY_SUB_PREDICATE_TYPES = DeferredRegister.create(Registries.ENTITY_SUB_PREDICATE_TYPE, modId);
         COMMAND_ARGUMENT_TYPES = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, modId);
         WORLD_GEN_FEATURES = DeferredRegister.create(Registries.FEATURE, modId);
         DATA_COMPONENT_TYPES = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, modId);
@@ -114,6 +118,7 @@ public class RegistrarNeoForge implements Registrar {
         RECIPE_SERIALIZERS.register(modEventBus);
         CRITERION_TRIGGERS.register(modEventBus);
         ITEM_SUB_PREDICATES.register(modEventBus);
+        ENTITY_SUB_PREDICATE_TYPES.register(modEventBus);
         SOUND_EVENTS.register(modEventBus);
         COMMAND_ARGUMENT_TYPES.register(modEventBus);
         WORLD_GEN_FEATURES.register(modEventBus);
@@ -208,6 +213,11 @@ public class RegistrarNeoForge implements Registrar {
     @Override
     public <T extends ItemSubPredicate.Type<?>> Supplier<T> itemSubPredicate(String name, Supplier<T> supplier) {
         return ITEM_SUB_PREDICATES.register(name, supplier);
+    }
+
+    @Override
+    public <T extends MapCodec<? extends EntitySubPredicate>> Supplier<T> entitySubPredicateType(String name, Supplier<T> supplier) {
+        return ENTITY_SUB_PREDICATE_TYPES.register(name, supplier);
     }
 
     @Override

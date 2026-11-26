@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.9
+- Entity sub predicate type registry
+
 ## 1.7.8
 - Result
 
