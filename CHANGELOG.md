@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.0
+- Color Scheme
+
 ## 1.7.9
 - Entity sub predicate type registry
 
