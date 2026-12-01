@@ -22,7 +22,7 @@ public class EntityData<T> extends PairData<Integer, T> {
 
     @Override
     public void handle(Integer id, T data) {
-        if (Minecrft.level().getEntity(id) instanceof Entity entity) {
+        if (Minecrft.levelOrThrow().getEntity(id) instanceof Entity entity) {
             handler.accept(entity, data);
         }
     }
