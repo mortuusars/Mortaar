@@ -6,8 +6,7 @@ import io.github.mortuusars.mortaar.bugger.network.ClientboundBuggerDataPacket;
 import io.github.mortuusars.mortaar.bugger.test.cases.MortaarBuggerTests;
 import io.github.mortuusars.mortaar.command.argument.GameTimeIdArgument;
 import io.github.mortuusars.mortaar.util.supporter.Supporters;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
@@ -39,8 +38,8 @@ public class Mortaar {
     }
 
     public static class ArgumentTypes {
-        public static final Supplier<ArgumentTypeInfo<GameTimeIdArgument, SingletonArgumentInfo<GameTimeIdArgument>.Template>> GAME_TIME_ID =
-              REGISTRAR.commandArgumentType("game_time_id", GameTimeIdArgument.class, SingletonArgumentInfo.contextFree(GameTimeIdArgument::id));
+        public static final Supplier<SerializableArgument.Type<GameTimeIdArgument>> GAME_TIME_ID =
+              REGISTRAR.commandArgumentType("game_time_id", GameTimeIdArgument.TYPE);
 
         public static void init() {
         }

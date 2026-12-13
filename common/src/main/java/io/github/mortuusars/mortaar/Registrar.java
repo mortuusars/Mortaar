@@ -1,8 +1,7 @@
 package io.github.mortuusars.mortaar;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.advancements.triggers.CriterionTrigger;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleOptions;
@@ -71,8 +70,7 @@ public interface Registrar {
 
     <T extends CriterionTrigger<?>> Supplier<T> criterionTrigger(String name, Supplier<T> supplier);
 
-    <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>>
-        Supplier<ArgumentTypeInfo<A, T>> commandArgumentType(String id, Class<A> infoClass, I argumentTypeInfo);
+    <A extends SerializableArgument<?>> Supplier<SerializableArgument.Type<A>> commandArgumentType(String id, SerializableArgument.Type<A> type);
 
     <T> DataComponentType<T> dataComponentType(String name, Consumer<DataComponentType.Builder<T>> builderConsumer);
 

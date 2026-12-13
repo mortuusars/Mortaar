@@ -6,7 +6,6 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 /**
  * Represents modification to the color to tint it into various shades.<br>
@@ -42,10 +41,10 @@ public record TintColor(float r, float g, float b, float a) {
      * Tints the packed color.
      */
     public int tint(int argb) {
-        int a = (int)Mth.clamp(ARGB.alpha(argb) * this.a, 0, 255);
-        int r = (int)Mth.clamp(ARGB.red(argb) * this.r, 0, 255);
-        int g = (int)Mth.clamp(ARGB.green(argb) * this.g, 0, 255);
-        int b = (int)Mth.clamp(ARGB.blue(argb) * this.b, 0, 255);
+        int a = (int)Math.clamp(ARGB.alpha(argb) * this.a, 0, 255);
+        int r = (int)Math.clamp(ARGB.red(argb) * this.r, 0, 255);
+        int g = (int)Math.clamp(ARGB.green(argb) * this.g, 0, 255);
+        int b = (int)Math.clamp(ARGB.blue(argb) * this.b, 0, 255);
         return ARGB.color(a, r, g, b);
     }
 }

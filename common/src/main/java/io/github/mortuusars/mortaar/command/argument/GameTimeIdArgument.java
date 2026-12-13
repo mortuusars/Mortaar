@@ -8,18 +8,27 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.DataResult;
 import io.github.mortuusars.mortaar.util.GameTimeId;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.network.chat.Component;
 
-public class GameTimeIdArgument implements ArgumentType<GameTimeId> {
+public class GameTimeIdArgument implements SerializableArgument.ContextFree<GameTimeId> {
+    public static final GameTimeIdArgument INSTANCE = new GameTimeIdArgument();
+    public static final SerializableArgument.Type<GameTimeIdArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+
     protected GameTimeIdArgument() {
     }
 
-    public static GameTimeIdArgument id() {
-        return new GameTimeIdArgument();
+    public static ArgumentType<GameTimeId> id() {
+        return INSTANCE.toBrigadier();
     }
 
     public static GameTimeId getId(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return context.getArgument(name, GameTimeId.class);
+    }
+
+    @Override
+    public SerializableArgument.Type<GameTimeIdArgument> type() {
+        return TYPE;
     }
 
     @Override
