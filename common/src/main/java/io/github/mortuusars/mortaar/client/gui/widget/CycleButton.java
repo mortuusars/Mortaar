@@ -15,7 +15,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -105,11 +104,11 @@ public class CycleButton<T> /*extends Button*/ {
     }
 
     public T getCurrentValue() {
-        return values.get(Mth.clamp(currentIndex, 0, values.size() - 1));
+        return values.get(Math.clamp(currentIndex, 0, values.size() - 1));
     }
 
     public void setCurrentValue(T value) {
-        setCurrentIndex(Mth.clamp(values.indexOf(value), 0, values.size() - 1));
+        setCurrentIndex(Math.clamp(values.indexOf(value), 0, values.size() - 1));
     }
 
     public void setCurrentIndex(int index) {

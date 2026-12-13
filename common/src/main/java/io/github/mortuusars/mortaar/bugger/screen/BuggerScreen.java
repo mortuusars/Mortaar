@@ -14,7 +14,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +61,7 @@ public class BuggerScreen {
     }
 
     public static void setPage(int index) {
-        int newPage = Mth.clamp(index, 0, pages.size() - 1);
+        int newPage = Math.clamp(index, 0, pages.size() - 1);
         if (currentPageIndex != newPage) {
             currentPage.deactivated();
 
@@ -108,7 +107,7 @@ public class BuggerScreen {
 
                 int correctedScroll = scroll;
                 int maxScroll = Math.max(leftLines.size() - 8, 0);
-                int effectiveScroll = Mth.clamp(scroll, 0, maxScroll);
+                int effectiveScroll = Math.clamp(scroll, 0, maxScroll);
 
                 if (!leftLines.isEmpty()) {
                     guiGraphics.pose().pushPose();
@@ -128,7 +127,7 @@ public class BuggerScreen {
                     guiGraphics.pose().translate(-Minecrft.get().getWindow().getGuiScaledWidth(), 0, 0);
 
                     maxScroll = Math.max(rightLines.size() - 8, 0);
-                    effectiveScroll = Mth.clamp(scroll, 0, maxScroll);
+                    effectiveScroll = Math.clamp(scroll, 0, maxScroll);
                     correctedScroll = Math.max(correctedScroll, effectiveScroll);
                     rightLines = rightLines.stream().skip(effectiveScroll).toList();
                     drawLines(guiGraphics, rightLines, false);
@@ -239,11 +238,11 @@ public class BuggerScreen {
     }
 
     private static void zoomIn() {
-        zoom = Mth.clamp(zoom + 1, 1, 8);
+        zoom = Math.clamp(zoom + 1, 1, 8);
     }
 
     private static void zoomOut() {
-        zoom = Mth.clamp(zoom - 1, 1, 8);
+        zoom = Math.clamp(zoom - 1, 1, 8);
     }
 
     public static boolean onKeyAction(int action, int key, int scanCode, int modifiers) {

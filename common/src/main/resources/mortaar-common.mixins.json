@@ -9,7 +9,7 @@
     "bugger.MouseHandlerMixin",
     "bugger.ScreenOverlayMixin",
     "bugger.ScreenRenderLinesInvoker",
-    "item_application.AbstractContainerScreenMixin",
+    "item_application.SlotWidgetMixin",
     "tooltip.ClientTooltipComponentMixin"
   ],
   "mixins": [

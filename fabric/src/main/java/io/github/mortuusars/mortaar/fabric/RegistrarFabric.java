@@ -1,12 +1,10 @@
 package io.github.mortuusars.mortaar.fabric;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import io.github.mortuusars.mortaar.Registrar;
 import io.netty.buffer.Unpooled;
-import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.advancements.triggers.CriterionTrigger;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleOptions;
@@ -160,10 +158,9 @@ public class RegistrarFabric implements Registrar {
     }
 
     @Override
-    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>>
-    Supplier<ArgumentTypeInfo<A, T>> commandArgumentType(String id, Class<A> infoClass, I argumentTypeInfo) {
-        ArgumentTypeRegistry.registerArgumentType(Identifier.fromNamespaceAndPath(modId, id), infoClass, argumentTypeInfo);
-        return () -> argumentTypeInfo;
+    public <A extends SerializableArgument<?>> Supplier<SerializableArgument.Type<A>> commandArgumentType(String id, SerializableArgument.Type<A> type) {
+        SerializableArgument.Type<A> obj = Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath(modId, id), type);
+        return () -> obj;
     }
 
     @Override

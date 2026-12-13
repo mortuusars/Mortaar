@@ -1,10 +1,10 @@
 package io.github.mortuusars.mortaar.fabric;
 
-import fuzs.forgeconfigapiport.fabric.api.v5.client.ConfigScreenFactoryRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.client.ConfigScreenFactoryRegistry;
 import io.github.mortuusars.mortaar.Mortaar;
 import io.github.mortuusars.mortaar.MortaarClient;
 import net.fabricmc.api.ClientModInitializer;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import fuzs.forgeconfigapiport.fabric.neoforge.client.gui.ConfigurationScreen;
 
 public class MortaarFabricClient implements ClientModInitializer {
     @Override
