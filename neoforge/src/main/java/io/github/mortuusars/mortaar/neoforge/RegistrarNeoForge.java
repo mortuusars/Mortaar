@@ -1,11 +1,8 @@
 package io.github.mortuusars.mortaar.neoforge;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import io.github.mortuusars.mortaar.Mortaar;
 import io.github.mortuusars.mortaar.Registrar;
 import net.minecraft.advancements.triggers.CriterionTrigger;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -56,7 +53,6 @@ public class RegistrarNeoForge implements Registrar {
     public final DeferredRegister<RecipeType<?>> RECIPE_TYPES;
     public final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS;
     public final DeferredRegister<CriterionTrigger<?>> CRITERION_TRIGGERS;
-    public final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPES;
     public final DeferredRegister.DataComponents DATA_COMPONENT_TYPES;
     public final DeferredRegister<ParticleType<?>> PARTICLE_TYPES;
     public final DeferredRegister<Identifier> CUSTOM_STATS;
@@ -70,13 +66,12 @@ public class RegistrarNeoForge implements Registrar {
         ITEMS = DeferredRegister.create(Registries.ITEM, modId);
         CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, modId);
         ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, modId);
-        ENTITY_DATA_SERIALIZERS = DeferredRegister.create(NeoForgeRegistries.ENTITY_DATA_SERIALIZERS, modId);
+        ENTITY_DATA_SERIALIZERS = DeferredRegister.create(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, modId);
         MENU_TYPES = DeferredRegister.create(Registries.MENU, modId);
         SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, modId);
         RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, modId);
         RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, modId);
         CRITERION_TRIGGERS = DeferredRegister.create(Registries.TRIGGER_TYPE, modId);
-        COMMAND_ARGUMENT_TYPES = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, modId);
         DATA_COMPONENT_TYPES = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, modId);
         PARTICLE_TYPES = DeferredRegister.create(Registries.PARTICLE_TYPE, modId);
         CUSTOM_STATS = DeferredRegister.create(Registries.CUSTOM_STAT, modId);
@@ -105,7 +100,6 @@ public class RegistrarNeoForge implements Registrar {
         RECIPE_SERIALIZERS.register(modEventBus);
         CRITERION_TRIGGERS.register(modEventBus);
         SOUND_EVENTS.register(modEventBus);
-        COMMAND_ARGUMENT_TYPES.register(modEventBus);
         DATA_COMPONENT_TYPES.register(modEventBus);
         PARTICLE_TYPES.register(modEventBus);
         CUSTOM_STATS.register(modEventBus);
@@ -145,20 +139,26 @@ public class RegistrarNeoForge implements Registrar {
 
     @Override
     public <T extends Entity> Supplier<EntityType<T>> entityType(String id, EntityType.EntityFactory<T> factory, MobCategory category,
-                                                                        float width, float height, int clientTrackingRange, boolean velocityUpdates, int updateInterval) {
-        return ENTITY_TYPES.register(id, () -> EntityType.Builder.of(factory, category)
+                                                                        float width, float height, int clientTrackingRange, boolean receiveVelocityUpdates, int updateInterval) {
+        EntityType.Builder<T> builder = EntityType.Builder.of(factory, category)
               .sized(width, height)
               .clientTrackingRange(clientTrackingRange)
-              .setShouldReceiveVelocityUpdates(velocityUpdates)
-              .updateInterval(updateInterval)
-              .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(modId, id))));
+              .updateInterval(updateInterval);
+
+        if (!receiveVelocityUpdates) {
+            builder.dontTrackDeltas();
+        }
+
+        return ENTITY_TYPES.register(id, () -> builder.build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(modId, id))));
     }
 
     @Override
     public <T extends Entity> Supplier<EntityType<T>> entityType(String id, EntityType.EntityFactory<T> factory, MobCategory category, boolean receiveVelocityUpdates, Consumer<EntityType.Builder<T>> typeBuilder) {
         return ENTITY_TYPES.register(id, () -> {
             EntityType.Builder<T> builder = EntityType.Builder.of(factory, category);
-            builder.setShouldReceiveVelocityUpdates(receiveVelocityUpdates);
+            if (!receiveVelocityUpdates) {
+                builder.dontTrackDeltas();
+            }
             typeBuilder.accept(builder);
             return builder.build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(modId, id)));
         });
@@ -192,13 +192,6 @@ public class RegistrarNeoForge implements Registrar {
     @Override
     public <T extends CriterionTrigger<?>> Supplier<T> criterionTrigger(String name, Supplier<T> supplier) {
         return CRITERION_TRIGGERS.register(name, supplier);
-    }
-
-    @Override
-    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>>
-    Supplier<ArgumentTypeInfo<A, T>> commandArgumentType(String id, Class<A> infoClass, I argumentTypeInfo) {
-        return COMMAND_ARGUMENT_TYPES.register(id,
-              () -> ArgumentTypeInfos.registerByClass(infoClass, argumentTypeInfo));
     }
 
     @Override

@@ -7,6 +7,7 @@ import io.github.mortuusars.mortaar.Config;
 import io.github.mortuusars.mortaar.bugger.Bugger;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -16,7 +17,7 @@ import net.minecraft.server.permissions.Permissions;
 public class MortaarCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(Commands.literal("mortaar")
-              .requires((stack) -> stack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+              .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
               .then(Commands.literal("debug")
                     .executes(MortaarCommand::toggleDebugMode)
                     .then(Commands.literal("tests")

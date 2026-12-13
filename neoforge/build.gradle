@@ -19,7 +19,8 @@ dependencies {
     localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
 
     localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
-    localRuntime("maven.modrinth:jade:${jade_version}+neoforge") { transitive = false }
+    localRuntime("net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:${jei_mezz_config_version}") { transitive = false }
+    //localRuntime("maven.modrinth:jade:${jade_version}+neoforge") { transitive = false }
     localRuntime("maven.modrinth:sodium:${sodium_version}-neoforge")
     // localRuntime("curse.maven:embeddium-908741:6118392")
 

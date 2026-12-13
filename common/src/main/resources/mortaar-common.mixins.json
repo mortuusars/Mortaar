@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "io.github.mortuusars.mortaar.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
   "client": [
     "bugger.EntityRendererMixin",
@@ -9,7 +9,7 @@
     "bugger.MouseHandlerMixin",
     "bugger.ScreenOverlayMixin",
     "bugger.ScreenRenderLinesInvoker",
-    "item_application.AbstractContainerScreenMixin",
+    "item_application.SlotWidgetMixin",
     "tooltip.ClientTooltipComponentMixin"
   ],
   "mixins": [

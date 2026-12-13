@@ -1,9 +1,13 @@
 package io.github.mortuusars.mortaar.neoforge;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -11,6 +15,7 @@ import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Path;
 import java.util.function.Consumer;
@@ -46,7 +51,23 @@ public class PlatformImpl {
     }
 
     public static void openMenu(ServerPlayer serverPlayer, MenuProvider menuProvider, Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
-        serverPlayer.openMenu(menuProvider, extraDataWriter);
-    }
+        var provider = new MenuProvider() {
+            @Override
+            public @Nullable AbstractContainerMenu createMenu(int var1, @NonNull Inventory var2, @NonNull Player var3) {
+                return menuProvider.createMenu(var1, var2, var3);
+            }
 
+            @Override
+            public @NonNull Component getDisplayName() {
+                return menuProvider.getDisplayName();
+            }
+
+            @Override
+            public void writeClientSideData(@NonNull ServerPlayer player, @NonNull AbstractContainerMenu menu, @NonNull RegistryFriendlyByteBuf buffer) {
+                extraDataWriter.accept(buffer);
+            }
+        };
+
+        serverPlayer.openMenu(provider);
+    }
 }

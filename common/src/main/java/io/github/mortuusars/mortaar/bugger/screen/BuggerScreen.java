@@ -62,7 +62,7 @@ public class BuggerScreen {
     }
 
     public static void setPage(int index) {
-        int newPage = Mth.clamp(index, 0, pages.size() - 1);
+        int newPage = Math.clamp(index, 0, pages.size() - 1);
         if (currentPageIndex != newPage) {
             currentPage.deactivated();
 
