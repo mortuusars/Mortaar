@@ -11,6 +11,16 @@ architectury {
 allprojects {
     group = rootProject.maven_group
     version = rootProject.mod_version
+
+    tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenRepository)
+            .configureEach {
+                dependsOn(rootProject.tasks.named("checkProjectAndChangelogVersion"))
+            }
+
+    tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenLocal)
+            .configureEach {
+                dependsOn(rootProject.tasks.named("checkProjectAndChangelogVersion"))
+            }
 }
 
 subprojects {
@@ -242,6 +252,8 @@ subprojects {
     }
 }
 
+
+
 /**
  * Gets the first part (topmost) of a changelog file.
  * Expects it to be in the following format:
@@ -278,5 +290,20 @@ project.ext.changelog = getLatestVersionChangelog()
 task printLatestVersionChangelog {
     doLast {
         println project.changelog
+    }
+}
+
+def checkProjectAndChangelogVersion = tasks.register("checkProjectAndChangelogVersion") {
+    doLast {
+        def modVersion = providers.gradleProperty("mod_version").get()
+        def changelogVersion = project.ext.changelog
+                ? (project.ext.changelog =~ /^##\s+(\S+)/)[0][1]
+                : null
+
+        if (changelogVersion != modVersion) {
+            throw new GradleException("Project and latest changelog version do not match! Fix the versions before publishing."
+                    + "\nCHANGELOG.md: '${changelogVersion ?: "no version heading"}'"
+                    + "\ngradle.properties: ${modVersion}.") as Throwable
+        }
     }
 }

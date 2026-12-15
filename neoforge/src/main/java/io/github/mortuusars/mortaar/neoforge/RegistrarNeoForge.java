@@ -7,6 +7,8 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -176,7 +178,13 @@ public class RegistrarNeoForge implements Registrar {
 
     @Override
     public <T extends AbstractContainerMenu> Supplier<MenuType<T>> menuType(String id, MenuTypeSupplier<T> supplier) {
-        return MENU_TYPES.register(id, () -> IMenuTypeExtension.create(supplier::create));
+        return MENU_TYPES.register(id, () -> IMenuTypeExtension.create((i, inventory, _) -> supplier.create(i, inventory)));
+    }
+
+    @Override
+    public <T extends AbstractContainerMenu, D extends MenuData<D>> Supplier<MenuType<T>> menuType(
+          String id, ExtendedMenuTypeSupplier<T, D> supplier, StreamCodec<RegistryFriendlyByteBuf, D> dataCodec) {
+        return MENU_TYPES.register(id, () -> IMenuTypeExtension.create((i, inventory, buffer) -> supplier.create(i, inventory, dataCodec.decode(buffer))));
     }
 
     @Override

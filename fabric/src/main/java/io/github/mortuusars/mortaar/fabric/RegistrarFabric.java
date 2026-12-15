@@ -1,8 +1,6 @@
 package io.github.mortuusars.mortaar.fabric;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import io.github.mortuusars.mortaar.Registrar;
-import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.Registry;
@@ -13,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.resources.ResourceKey;
@@ -43,6 +42,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+@SuppressWarnings("ClassCanBeRecord")
 public class RegistrarFabric implements Registrar {
     private final String modId;
 
@@ -127,15 +127,18 @@ public class RegistrarFabric implements Registrar {
 
     @Override
     public <T extends AbstractContainerMenu> Supplier<MenuType<T>> menuType(String id, MenuTypeSupplier<T> supplier) {
-        ExtendedMenuType<T, byte[]> type = new ExtendedMenuType<>((syncId, inventory, data) -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), inventory.player.registryAccess());
-            T menu = supplier.create(syncId, inventory, buffer);
-            buffer.release();
-            return menu;
-        }, ByteBufCodecs.BYTE_ARRAY.mapStream(Function.identity()));
+        ExtendedMenuType<T, byte[]> type = new ExtendedMenuType<>((syncId, inventory, _) ->
+              supplier.create(syncId, inventory), ByteBufCodecs.BYTE_ARRAY.mapStream(Function.identity()));
 
         Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath(modId, id), type);
 
+        return () -> type;
+    }
+
+    public <T extends AbstractContainerMenu, D extends MenuData<D>> Supplier<MenuType<T>> menuType(
+          String id, ExtendedMenuTypeSupplier<T, D> supplier, StreamCodec<RegistryFriendlyByteBuf, D> dataCodec) {
+        ExtendedMenuType<T, D> type = new ExtendedMenuType<>(supplier::create, dataCodec);
+        Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath(modId, id), type);
         return () -> type;
     }
 

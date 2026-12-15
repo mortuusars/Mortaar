@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.8
+- `Registrar#menuType` registration now has separate methods for simple menus and menus with data
+    - Breaking change
+
 ## 1.7.6
 - Models
 

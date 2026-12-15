@@ -1,11 +1,9 @@
 package io.github.mortuusars.mortaar.fabric;
 
-import io.netty.buffer.ByteBufUtil;
+import io.github.mortuusars.mortaar.Registrar;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-import net.fabricmc.fabric.api.networking.v1.FriendlyByteBufs;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,9 +13,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Path;
-import java.util.function.Consumer;
 
 @SuppressWarnings("unused")
 public class PlatformImpl {
@@ -53,8 +51,8 @@ public class PlatformImpl {
         return MortaarFabric.server;
     }
 
-    public static void openMenu(ServerPlayer serverPlayer, MenuProvider menuProvider, Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
-        HiddenFromScaryClassLoader.openMenu(serverPlayer, menuProvider, extraDataWriter);
+    public static <D extends Registrar.MenuData<D>> void openMenu(ServerPlayer serverPlayer, MenuProvider menuProvider, D data) {
+        HiddenFromScaryClassLoader.openMenu(serverPlayer, menuProvider, data);
     }
 
     /**
@@ -63,30 +61,24 @@ public class PlatformImpl {
      * (ScreenFactory mixins are failing when isModLoading gets called early)
      */
     private static class HiddenFromScaryClassLoader {
-        public static void openMenu(ServerPlayer serverPlayer, MenuProvider menuProvider, Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
-            ExtendedMenuProvider<byte[]> extendedScreenHandlerFactory = new ExtendedMenuProvider<>() {
-                @Override
-                public byte[] getScreenOpeningData(ServerPlayer player) {
-                    RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(FriendlyByteBufs.create(), player.registryAccess());
-                    extraDataWriter.accept(buffer);
-                    byte[] bytes = ByteBufUtil.getBytes(buffer);
-                    buffer.release();
-                    return bytes;
-                }
-
+        public static <D extends Registrar.MenuData<D>> void openMenu(ServerPlayer serverPlayer, MenuProvider menuProvider, D data) {
+            serverPlayer.openMenu(new ExtendedMenuProvider<>() {
                 @Nullable
                 @Override
-                public AbstractContainerMenu createMenu(int i, @NotNull Inventory inventory, @NotNull Player player) {
-                    return menuProvider.createMenu(i, inventory, player);
+                public AbstractContainerMenu createMenu(int id, @NotNull Inventory inventory, @NotNull Player player) {
+                    return menuProvider.createMenu(id, inventory, player);
                 }
 
                 @Override
                 public @NotNull Component getDisplayName() {
                     return menuProvider.getDisplayName();
                 }
-            };
 
-            serverPlayer.openMenu(extendedScreenHandlerFactory);
+                @Override
+                public D getScreenOpeningData(@NonNull ServerPlayer player) {
+                    return data;
+                }
+            });
         }
     }
 }

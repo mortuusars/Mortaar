@@ -61,7 +61,7 @@ public class Platform {
     }
 
     @ExpectPlatform
-    public static void openMenu(ServerPlayer serverPlayer, MenuProvider menuProvider, Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
+    public static void openMenu(ServerPlayer serverPlayer, MenuProvider menuProvider, Registrar.MenuData<?> data) {
         throw new AssertionError();
     }
 }

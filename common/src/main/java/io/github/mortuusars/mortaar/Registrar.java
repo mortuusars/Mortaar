@@ -1,12 +1,12 @@
 package io.github.mortuusars.mortaar;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -29,7 +29,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
@@ -64,6 +63,14 @@ public interface Registrar {
 
     <T extends AbstractContainerMenu> Supplier<MenuType<T>> menuType(String id, Registrar.MenuTypeSupplier<T> supplier);
 
+    <T extends AbstractContainerMenu, D extends MenuData<D>> Supplier<MenuType<T>> menuType(String id,
+                                                                                            ExtendedMenuTypeSupplier<T, D> supplier,
+                                                                                            StreamCodec<RegistryFriendlyByteBuf, D> dataCodec);
+
+    interface MenuData<D> {
+        StreamCodec<RegistryFriendlyByteBuf, D> streamCodec();
+    }
+
     <T extends Recipe<I>, I extends RecipeInput> Supplier<RecipeType<T>> recipeType(String id, Supplier<RecipeType<T>> supplier);
 
     <T extends Recipe<?>> Supplier<RecipeSerializer<T>> recipeSerializer(String id, Supplier<RecipeSerializer<T>> supplier);
@@ -85,6 +92,11 @@ public interface Registrar {
 
     @FunctionalInterface
     interface MenuTypeSupplier<T extends AbstractContainerMenu> {
-        @NotNull T create(int windowId, Inventory playerInv, RegistryFriendlyByteBuf extraData);
+        @NotNull T create(int id, Inventory playerInv);
+    }
+
+    @FunctionalInterface
+    interface ExtendedMenuTypeSupplier<T extends AbstractContainerMenu, D> {
+        @NotNull T create(int id, Inventory playerInv, D data);
     }
 }

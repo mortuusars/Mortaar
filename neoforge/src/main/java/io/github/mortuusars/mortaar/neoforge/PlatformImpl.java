@@ -1,5 +1,6 @@
 package io.github.mortuusars.mortaar.neoforge;
 
+import io.github.mortuusars.mortaar.Registrar;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -18,7 +19,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Path;
-import java.util.function.Consumer;
 
 @SuppressWarnings("unused")
 public class PlatformImpl {
@@ -50,7 +50,7 @@ public class PlatformImpl {
         return ServerLifecycleHooks.getCurrentServer();
     }
 
-    public static void openMenu(ServerPlayer serverPlayer, MenuProvider menuProvider, Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
+    public static <D extends Registrar.MenuData<D>> void openMenu(ServerPlayer serverPlayer, MenuProvider menuProvider, D data) {
         var provider = new MenuProvider() {
             @Override
             public @Nullable AbstractContainerMenu createMenu(int var1, @NonNull Inventory var2, @NonNull Player var3) {
@@ -64,7 +64,7 @@ public class PlatformImpl {
 
             @Override
             public void writeClientSideData(@NonNull ServerPlayer player, @NonNull AbstractContainerMenu menu, @NonNull RegistryFriendlyByteBuf buffer) {
-                extraDataWriter.accept(buffer);
+                data.streamCodec().encode(buffer, data);
             }
         };
 
